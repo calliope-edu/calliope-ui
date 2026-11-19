@@ -197,7 +197,8 @@ export {
 	assignSeriesSlots,
 	seriesShapes,
 	type SeriesShape,
-	type SeriesSlot
+	type SeriesSlot,
+	type SeriesTone
 } from './components/LineChart/chart.js';
 
 // Wave 2: accessibility helpers

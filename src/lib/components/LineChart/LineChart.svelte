@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { SeriesSlot } from './chart.js';
+	import type { SeriesTone } from './chart.js';
 
 	export type LineChartPoint = { t: number | Date; v: number };
 
@@ -9,8 +9,12 @@
 		/** Shown in the legend, the readout, the table and announcements. */
 		name: string;
 		points: LineChartPoint[];
-		/** Colour and marker shape (1–6). Assign by serial (assignSeriesSlots); default: by order. */
-		slot?: SeriesSlot;
+		/**
+		 * Colour and marker shape (1–6). Assign by serial (assignSeriesSlots); default: by order.
+		 * "neutral" draws a series that is no device of its own (the board's readings) in the neutral
+		 * colour with a ring marker; it takes none of the six slots.
+		 */
+		slot?: SeriesTone;
 	};
 
 	export type LineChartSummary = {
@@ -22,6 +26,7 @@
 
 	export type LineChartPointInfo = {
 		series: string;
+		/** The time of the reading; in xMode "index" its name (`labels.readingName`). */
 		time: string;
 		value: string;
 		index: number;
@@ -38,9 +43,15 @@
 		time: string;
 		/** Tick label of the reading-number axis (xMode "index"). */
 		reading: (n: number) => string;
+		/** A reading by its number, in the summary and the readout (xMode "index"). */
+		readingName: (n: number) => string;
+		/** Header of the reading-number column of the hidden table (xMode "index"). */
+		readingHeader: string;
 		table: (label: string) => string;
 		summary: (info: LineChartSummary) => string;
 		point: (info: LineChartPointInfo) => string;
+		/** Announcement of a point in xMode "index": its number takes the place of the time. */
+		pointByReading: (info: LineChartPointInfo) => string;
 	};
 
 	export const lineChartLabels: LineChartLabels = {
@@ -51,12 +62,16 @@
 		loading: 'Werte werden geladen',
 		time: 'Zeit',
 		reading: (n) => `${n}`,
+		readingName: (n) => `Messung ${n}`,
+		readingHeader: 'Messung',
 		table: (label) => `${label}: alle Werte`,
 		summary: ({ from, to, series }) =>
 			`Liniendiagramm mit ${series.length === 1 ? 'einer Reihe' : `${series.length} Reihen`}, ${from} bis ${to}. ` +
 			series.map((s) => `${s.name}: ${s.min} bis ${s.max}, zuletzt ${s.last}.`).join(' '),
 		point: ({ series, time, value, index, count }) =>
-			`${series}, ${time}: ${value}. Punkt ${index} von ${count}.`
+			`${series}, ${time}: ${value}. Punkt ${index} von ${count}.`,
+		pointByReading: ({ series, value, index, count }) =>
+			`${series}, Messung ${index} von ${count}: ${value}.`
 	};
 
 	export type LineChartProps = {
@@ -104,8 +119,8 @@
 		indexTicks,
 		shapeOf,
 		shapePath,
-		slotAt,
 		timeTicks,
+		tonesOf,
 		typicalInterval,
 		valueTicks
 	} from './chart.js';
@@ -137,8 +152,9 @@
 
 	/** x is the time, or the reading number in xMode "index". */
 	type Pt = { t: number; v: number; x: number };
-	type Strand = { id: string; name: string; slot: SeriesSlot; pts: Pt[]; breaks: Set<number> };
+	type Strand = { id: string; name: string; slot: SeriesTone; pts: Pt[]; breaks: Set<number> };
 
+	let tones = $derived(tonesOf(series));
 	let strands = $derived<Strand[]>(
 		series.map((s, i) => {
 			const pts = s.points
@@ -151,7 +167,7 @@
 			const limit = xMode === 'index' ? 0 : typicalInterval(pts.map((p) => p.t)) * 2.5;
 			const breaks = new Set<number>();
 			if (limit > 0) pts.forEach((p, j) => j && p.t - pts[j - 1].t > limit && breaks.add(j));
-			return { id: s.id, name: s.name, slot: s.slot ?? slotAt(i), pts, breaks };
+			return { id: s.id, name: s.name, slot: tones[i], pts, breaks };
 		})
 	);
 	let all = $derived(strands.flatMap((s) => s.pts));
@@ -176,6 +192,8 @@
 	const value = (v: number) =>
 		formatValue ? formatValue(v) : `${numberFormat.format(v)}${unit ? ` ${unit}` : ''}`;
 	const time = (t: number) => (formatTime ? formatTime(t) : timeFormat.format(t));
+	/** Where a point sits on the x axis, in words: its time, or its reading number. */
+	const at = (p: Pt) => (xMode === 'index' ? labels.readingName(p.x + 1) : time(p.t));
 
 	// ---------- scales ----------
 
@@ -231,6 +249,9 @@
 			.join('');
 	}
 
+	/** The cursor's halo: the marker's outline, a plain circle around a ring. */
+	const halo = (tone: SeriesTone) => (tone === 'neutral' ? 'circle' : shapeOf(tone));
+
 	/** Markers on about a dozen points per line, counted back from the newest; lone points always. */
 	function marked(s: Strand) {
 		const step = Math.max(1, Math.ceil(s.pts.length / 12));
@@ -259,13 +280,14 @@
 
 	function describe(s: Strand, index: number) {
 		const p = s.pts[index];
-		return labels.point({
+		const info = {
 			series: s.name,
-			time: time(p.t),
+			time: at(p),
 			value: value(p.v),
 			index: index + 1,
 			count: s.pts.length
-		});
+		};
+		return xMode === 'index' ? labels.pointByReading(info) : labels.point(info);
 	}
 
 	function nearest(s: Strand, x: number) {
@@ -347,10 +369,11 @@
 	let summaryText = $derived.by(() => {
 		if (summary) return summary;
 		if (empty) return labels.empty;
+		const readings = Math.max(...strands.map((s) => s.pts.length));
 		return labels.summary({
 			label,
-			from: time(tFrom),
-			to: time(tTo),
+			from: xMode === 'index' ? labels.readingName(1) : time(tFrom),
+			to: xMode === 'index' ? labels.readingName(readings) : time(tTo),
 			series: strands
 				.filter((s) => s.pts.length)
 				.map((s) => {
@@ -365,10 +388,15 @@
 		});
 	});
 
+	/** One row per time, or per reading number in xMode "index"; one cell per series. */
 	let rows = $derived.by(() => {
-		const times = [...new Set(all.map((p) => p.t))].sort((a, b) => a - b);
-		const lookup = strands.map((s) => new Map(s.pts.map((p) => [p.t, p.v])));
-		return times.map((t) => ({ t, cells: lookup.map((m) => m.get(t)) }));
+		const xs = [...new Set(all.map((p) => p.x))].sort((a, b) => a - b);
+		const lookup = strands.map((s) => new Map(s.pts.map((p) => [p.x, p.v])));
+		return xs.map((x) => ({
+			x,
+			name: xMode === 'index' ? labels.reading(x + 1) : time(x),
+			cells: lookup.map((m) => m.get(x))
+		}));
 	});
 </script>
 
@@ -383,7 +411,11 @@
 			{#each strands as s (s.id)}
 				<li>
 					<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true" focusable="false">
-						<path d={shapePath(shapeOf(s.slot), 4.5)} style:fill={colourOf(s.slot)} />
+						<path
+							d={shapePath(shapeOf(s.slot), 4.5)}
+							fill-rule="evenodd"
+							style:fill={colourOf(s.slot)}
+						/>
 					</svg>
 					{s.name}
 				</li>
@@ -455,6 +487,7 @@
 						{#each marked(s) as p (p.x)}
 							<path
 								d={shapePath(shapeOf(s.slot), 3.5)}
+								fill-rule="evenodd"
 								transform="translate({sx(p.x)},{sy(p.v)})"
 								style:fill={colourOf(s.slot)}
 							/>
@@ -468,9 +501,10 @@
 							class="cursor"
 							style:transform="translate({sx(cursor.point.x)}px, {sy(cursor.point.v)}px)"
 						>
-							<path class="ring" d={shapePath(shapeOf(cursor.strand.slot), 8)} />
+							<path class="ring" d={shapePath(halo(cursor.strand.slot), 8)} />
 							<path
 								d={shapePath(shapeOf(cursor.strand.slot), 5.5)}
+								fill-rule="evenodd"
 								style:fill={colourOf(cursor.strand.slot)}
 							/>
 						</g>
@@ -485,7 +519,7 @@
 						style:right={right ? `${width - sx(cursor.point.x) + 12}px` : undefined}
 					>
 						<span class="readout-name">{cursor.strand.name}</span>
-						<span class="readout-time">{time(cursor.point.t)}</span>
+						<span class="readout-time">{at(cursor.point)}</span>
 						<strong>{value(cursor.point.v)}</strong>
 					</div>
 				{/if}
@@ -503,14 +537,14 @@
 				<caption>{labels.table(label)}</caption>
 				<thead>
 					<tr>
-						<th scope="col">{labels.time}</th>
+						<th scope="col">{xMode === 'index' ? labels.readingHeader : labels.time}</th>
 						{#each strands as s (s.id)}<th scope="col">{s.name}</th>{/each}
 					</tr>
 				</thead>
 				<tbody>
-					{#each rows as row (row.t)}
+					{#each rows as row (row.x)}
 						<tr>
-							<th scope="row">{time(row.t)}</th>
+							<th scope="row">{row.name}</th>
 							{#each row.cells as cell, i (i)}
 								<td>{cell === undefined ? '' : value(cell)}</td>
 							{/each}

@@ -301,6 +301,9 @@
 		--cui-data-series-4: var(--cui-palette-indigo);
 		--cui-data-series-5: var(--cui-palette-orange);
 		--cui-data-series-6: var(--cui-palette-yellow);
+		--cui-data-series-neutral: var(
+			--cui-text-muted
+		); /** Chart series that is no device of its own (the board's readings): the muted text colour, with a ring marker; takes none of the six slots */
 		--cui-action-primary-bg: var(--cui-surface-inverse); /** Primary button fill */
 		--cui-action-primary-bg-hover: var(--cui-surface-inverse-hover); /** Primary button hover */
 		--cui-action-primary-fg: var(--cui-text-inverse); /** Primary button label */
@@ -415,6 +418,9 @@
 		--cui-data-series-4: var(--cui-palette-indigo);
 		--cui-data-series-5: var(--cui-palette-orange);
 		--cui-data-series-6: var(--cui-palette-yellow);
+		--cui-data-series-neutral: var(
+			--cui-text-muted
+		); /** Chart series that is no device of its own (the board's readings): the muted text colour, with a ring marker; takes none of the six slots */
 		--cui-action-primary-bg: var(--cui-surface-inverse); /** Primary button fill */
 		--cui-action-primary-bg-hover: var(--cui-surface-inverse-hover); /** Primary button hover */
 		--cui-action-primary-fg: var(--cui-text-inverse); /** Primary button label */
