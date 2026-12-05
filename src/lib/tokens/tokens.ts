@@ -351,7 +351,8 @@ export const colors = {
 		'data-series-3': '#98f404',
 		'data-series-4': '#6476fd',
 		'data-series-5': '#ff4e00',
-		'data-series-6': '#eeff41'
+		'data-series-6': '#eeff41',
+		'data-series-neutral': '#1b1c1db3'
 	},
 	dark: {
 		'surface-page': '#000000',
@@ -417,7 +418,8 @@ export const colors = {
 		'data-series-3': '#98f404',
 		'data-series-4': '#6476fd',
 		'data-series-5': '#ff4e00',
-		'data-series-6': '#eeff41'
+		'data-series-6': '#eeff41',
+		'data-series-neutral': '#ffffffb3'
 	}
 } as const;
 

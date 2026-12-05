@@ -175,6 +175,7 @@ The palette follows `Calliope_UX_UI` with three owner decisions (2026-10-29): `#
 | `identity.blocks`      | cyan                                        | cyan       | Editor Blocks                                                    |
 | `identity.markdown`    | ink                                         | graphite   | Editor Markdown                                                  |
 | `data.series-1…6`      | cyan, magenta, lime, indigo, orange, yellow | same       | Chart series on dark widget cards                                |
+| `data.series-neutral`  | text.muted (ink 70 %)                       | white 70 % | Chart series that is no device of its own (the board itself)     |
 
 Every fill has a paired `.on` text token. The pairs are fixed; nothing else goes on a coloured
 fill:
@@ -672,6 +673,11 @@ only stylable by overriding its classes).
 previous)`, which keeps every known serial's slot and gives a new one the next free slot.
   Never more than six series at once; status and identity colours are never series colours. Only
   on dark areas (`data-theme="dark"`), which the six colours are chosen for.
+- Neutral series: `slot: "neutral"` is for readings that belong to no device of their own (the
+  board itself in the IoT dashboard). It draws in `data.series-neutral` (the muted text colour)
+  with a ring marker, the one shape no slot has, and takes none of the six slots: series without
+  a slot count past it. Legend, summary, announcement and table name it like any other series.
+  At most one per chart, beside up to six device series.
 - Drawing: 2px lines, markers on about a dozen points per line counted back from the newest (a
   lone point always has one), a gap of more than 2.5 typical intervals breaks the line. Value ticks
   on 1/2/5 steps, time ticks on round steps (minutes, quarter hours, hours) in local time. Grid
@@ -679,7 +685,10 @@ previous)`, which keeps every known serial's slot and gives a new one the next f
   outside are drawn at the edge. The legend (shape + name, label type) wraps long names.
 - Axis and size: `xMode="time"` (default) places readings at their time, so gaps show;
   `xMode="index"` places the nth reading of each series at n, evenly spaced, with whole-number
-  ticks (`labels.reading`), and Up/Down then keep the reading number. `xLabel` captions the x
+  ticks (`labels.reading`), and Up/Down then keep the reading number. The readout, the summary
+  ("Messung 1 bis Messung 24"), the announcement (`labels.pointByReading`: "Calliope 2, Messung 22
+  von 24: 21,4 °C.") and the table (one row per reading number, header `labels.readingHeader`)
+  name the reading instead of the time. `xLabel` captions the x
   axis at its right end, `yLabel` the value axis above it (caption type, semibold, `text.muted`).
   `height` is px (default 240) or `"fill"`: the chart, legend included, fills the height its
   container gives it (at least 6rem of plot), so a taller dashboard tile is a taller chart.
