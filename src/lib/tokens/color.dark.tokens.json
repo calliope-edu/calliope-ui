@@ -381,6 +381,11 @@
 			"series-6": {
 				"$type": "color",
 				"$value": "{palette.yellow}"
+			},
+			"series-neutral": {
+				"$type": "color",
+				"$value": "{color.text.muted}",
+				"$description": "Chart series that is no device of its own (the board's readings): the muted text colour, with a ring marker; takes none of the six slots"
 			}
 		}
 	}

@@ -25,8 +25,11 @@ Entsprechen den Phasen in Abschnitt 4. Ein Haken heißt: auf `main` gelandet.
   section 4.3), Campus migration landed 2026-11-19 (calliope-campus `88d0e85`)
 - [x] **W4:** Widget. mini-connection-widget nutzt calliope-ui, Dubletten mit Campus aufgelöst
   (breakdown in section 4.1). Library parts in #17, widget UI in mini-connection-widget#11, Campus
-  in calliope-campus `149e366`; open: one source for the MakeCode toolbar and share dialog
-- [ ] **W5:** Welle 3 + Ausrollen. Patterns, Header, danach calliope-docs und Teachable
+  in calliope-campus `149e366`; MakeCode toolbar, share dialog and driver in one source since
+  2026-12-10 (`@calliope-edu/ui/makecode`, see section 4.1)
+- [ ] **W5:** Welle 3 + Ausrollen. Patterns, Header, danach calliope-docs und Teachable.
+  Library part and Teachable landed; Campus header and calliope-docs remain, each on its own card
+  (state in section 4.2)
 - [x] **W6:** optional. Custom-Element-Build (`/elements`) für React-Hosts, Token-Export für
   Chakra/LESS, nur bei konkretem Bedarf. **Deferred (2026-10-31), not built:** no React host
   (Python editor, Blocks, ml-trainer) and not umo needs it yet. Reopen as a new card once one does
@@ -246,9 +249,9 @@ its own backdrop, card and buttons in every modal. Banner and the six modals har
 | Piece | Campus | Widget | Resolution |
 |---|---|---|---|
 | `ConnectionChoiceModal` | fork (2026-06) for Paraglide and the Campus modal look | original, German only | one source in the widget, on calliope-ui `Dialog` + `ChoiceList`, with a label hook; Campus deletes its fork |
-| `MakeCodeShareModal` | on calliope-ui `Dialog` + `Button` since the pilot | `labels` prop, used by Teachable (`tryout`) | both on calliope-ui `Dialog`; two sources remain for now (see below) |
-| `MakeCodeToolbar` | newer, built into Campus `EditorHeader` (shared with IoT) | used by Teachable; on calliope-ui since mini-connection-widget#11, with Campus' look as variants (`bar`/pill switch, `bar` buttons) | both on calliope-ui; two sources remain for now (see below) |
-| MakeCode `driver.ts` | own copy | `/makecode` subpath, used by Teachable | stays in both until the toolbar has one source |
+| `MakeCodeShareModal` | on calliope-ui `Dialog` + `Button` since the pilot | `labels` prop, used by Teachable (`tryout`) | one source in calliope-ui (`@calliope-edu/ui/makecode`), Campus passes its link view as a snippet (see below) |
+| `MakeCodeToolbar` | newer, built into Campus `EditorHeader` (shared with IoT) | used by Teachable; on calliope-ui since mini-connection-widget#11, with Campus' look as variants (`bar`/pill switch, `bar` buttons) | one source in calliope-ui (`@calliope-edu/ui/makecode`); Campus places its parts in `EditorHeader` (see below) |
+| MakeCode `driver.ts` | own copy | `/makecode` subpath, used by Teachable | one source in calliope-ui (`@calliope-edu/ui/makecode`); the host passes flash and file download |
 | `Popover` (makecode) / `Dropdown` | Campus `Dropdown` | own popover | calliope-ui `Menu` / `Popover` in both |
 
 **Widget component → calliope-ui**
@@ -279,9 +282,22 @@ no hex values or own backdrops left), and calliope-campus `149e366` (pins the wi
 **MakeCode toolbar and share dialog:** first decided to live in Campus only (2026-11-18). The
 widget card then found that Teachable imports both from the widget, so they stay in the widget
 and moved onto calliope-ui too, with Campus' switch and editor-bar buttons as variants (owner:
-keep every existing look as a variant for now, decide later). Campus keeps its own copies, so
-these two pieces still have two sources. Merging them (Campus takes the widget's toolbar, or
-the other way round) is a separate decision once the variants are settled.
+keep every existing look as a variant for now, decide later). Campus kept its own copies, so
+these pieces had two sources until 2026-12-10.
+
+Since then there is one source in calliope-ui, the subpath `@calliope-edu/ui/makecode` (so the
+main entry stays free of the optional `@microbit/makecode-embed` peer): `MakeCodeToolbar` (the
+widget's bar), its two parts `MakeCodeModeSwitch` and `MakeCodeToolbarActions`,
+`MakeCodeShareModal` and `createMakeCodeDriver`. No texts are fixed in the library: German
+defaults, every key overridable through `labels` (Campus passes its Paraglide messages,
+Teachable its wuchale ones). What Campus' copy could do on top became props: the extensions as a
+menu (`extensionsView: 'menu'`, with `onAddExtension`), the share dialog's `link` snippet (Campus'
+own QR and copy view) and `shareCloseDialog`. Campus keeps its `EditorHeader` (shared with the
+IoT view) and places the two parts in it, the actions in a `data-theme="dark"` subtree. The
+driver knows no connection: the host passes `onDownload` and `onSave` (the widget's
+`flashCalliope` and `downloadHexFile`). mini-connection-widget dropped its `src/makecode/ui/`
+and driver; its `/makecode` subpath keeps only the connection side (serial bridge, Jacdac host,
+project helpers, iframe URL).
 
 ---
 
@@ -308,6 +324,22 @@ Still open, each a card in its repository:
    `size="xl"`/`"full"` and `fill` to `Dialog`.
 5. ml-machine (gesture training, Svelte 4 + WindiCSS) is a separate app, not Teachable. It keeps
    running and is to be lifted to Svelte 5 later; only then does it become a consumer.
+
+State 2026-11-24:
+
+- Library side done: Wave 3 (#18), `LineChart` (#21), `Dialog` sizes for Teachable (#26),
+  `StartCard` (#36).
+- Teachable (step 4) landed in Teachable-Calliope-Svelte#1 (tokens, components, `AppHeader`). It
+  still pins the head of the merged #26 branch (`8a2aeb1`); Teachable-Calliope-Svelte#2 moves the
+  pin to the merge commit on `main`, same code, open.
+- Campus header (step 2): not started. Campus `main` still has `BrandedHeader`, `UserAvatar`, the
+  unused `ui/Card` and `LocaleSwitcher`, and pins calliope-ui at `e5c6cb8`. Its own Campus card
+  ("Campus: Kopfzeile auf calliope-ui (AppHeader, AccountMenu, Avatar)").
+- calliope-docs (step 3): its own card ("calliope-docs auf calliope-ui umstellen"), no commit yet;
+  calliope-docs has no calliope-ui dependency yet.
+
+The W5 card closed with this state (owner, 2026-11-24): the rest runs on those cards. W5 is ticked
+here once steps 2 and 3 have landed and Teachable pins a calliope-ui `main` commit.
 
 ### 4.3 W3 breakdown (2026-11-18)
 

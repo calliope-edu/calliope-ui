@@ -176,6 +176,7 @@ $cui-data-series-3: #98f404;
 $cui-data-series-4: #6476fd;
 $cui-data-series-5: #ff4e00;
 $cui-data-series-6: #eeff41;
+$cui-data-series-neutral: #1b1c1db3; // Chart series that is no device of its own (the board's readings): the muted text colour, with a ring marker; takes none of the six slots
 $cui-typography-display-font-family:
 	'Roboto Condensed Variable', 'Roboto Condensed', 'Roboto Variable', Roboto, system-ui, sans-serif; // Entry surfaces only, once per page
 $cui-typography-display-font-size: clamp(2.5rem, 5vw, 3.8rem); // Entry surfaces only, once per page

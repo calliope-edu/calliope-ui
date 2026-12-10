@@ -7,6 +7,7 @@ import {
 	indexTicks,
 	shapeOf,
 	timeTicks,
+	tonesOf,
 	typicalInterval,
 	valueTicks
 } from './chart.js';
@@ -134,14 +135,52 @@ describe('LineChart', () => {
 		render(LineChart, { ...props, xMode: 'index' });
 		chart().focus();
 		await user.keyboard('{Home}{ArrowRight}');
-		await expect
-			.poll(() => status().textContent)
-			.toBe('Calliope 1, 5 min: 21,5 °C. Punkt 2 von 3.');
+		await expect.poll(() => status().textContent).toBe('Calliope 1, Messung 2 von 3: 21,5 °C.');
 		// By time the nearest would be the first point (0 min); by reading number it is the second.
 		await user.keyboard('{ArrowDown}');
-		await expect
-			.poll(() => status().textContent)
-			.toBe('Wetterstation, 10 min: 18 °C. Punkt 2 von 2.');
+		await expect.poll(() => status().textContent).toBe('Wetterstation, Messung 2 von 2: 18 °C.');
+	});
+
+	it('names reading numbers instead of times in xMode index', () => {
+		render(LineChart, { ...props, xMode: 'index' });
+		expect(chart()).toHaveAccessibleDescription(
+			expect.stringMatching(/^Liniendiagramm mit 2 Reihen, Messung 1 bis Messung 3\. /)
+		);
+		const table = screen.getByRole('table', { name: 'Temperatur: alle Werte' });
+		const rows = within(table).getAllByRole('row');
+		expect(rows.map((r) => [...r.children].map((c) => c.textContent))).toEqual([
+			['Messung', 'Calliope 1', 'Wetterstation'],
+			['1', '20 °C', '17 °C'],
+			['2', '21,5 °C', '18 °C'],
+			['3', '22 °C', '']
+		]);
+	});
+
+	it('draws a neutral series without taking a slot, named like any other', async () => {
+		const user = userEvent.setup();
+		const { container } = render(LineChart, {
+			...props,
+			series: [
+				{ id: '0', name: 'Board', slot: 'neutral', points: [at(0, 30), at(1, 31)] },
+				{ id: 'A1', name: 'Calliope 1', points: [at(0, 20), at(1, 21)] }
+			]
+		});
+		const fills = [...container.querySelectorAll<SVGPathElement>('.legend path')].map(
+			(p) => p.style.fill
+		);
+		expect(fills).toEqual(['var(--cui-data-series-neutral)', 'var(--cui-data-series-1)']);
+		expect(chart()).toHaveAccessibleDescription(
+			expect.stringContaining('Board: 30 °C bis 31 °C, zuletzt 31 °C.')
+		);
+		const table = screen.getByRole('table', { name: 'Temperatur: alle Werte' });
+		expect(
+			within(table)
+				.getAllByRole('columnheader')
+				.map((th) => th.textContent)
+		).toEqual(['Zeit', 'Board', 'Calliope 1']);
+		chart().focus();
+		await user.keyboard('{End}');
+		await expect.poll(() => status().textContent).toBe('Board, 5 min: 31 °C. Punkt 2 von 2.');
 	});
 
 	it('fills its container when the height is "fill"', () => {
@@ -173,9 +212,13 @@ describe('chart helpers', () => {
 		expect(later.get('C3')).toBe(1);
 	});
 
-	it('gives each of the six slots its own shape', () => {
-		const shapes = ([1, 2, 3, 4, 5, 6] as const).map(shapeOf);
-		expect(new Set(shapes).size).toBe(6);
+	it('gives each of the six slots and the neutral series its own shape', () => {
+		const shapes = ([1, 2, 3, 4, 5, 6, 'neutral'] as const).map(shapeOf);
+		expect(new Set(shapes).size).toBe(7);
+	});
+
+	it('skips the neutral series when it hands out slots by order', () => {
+		expect(tonesOf([{ slot: 'neutral' }, {}, { slot: 4 }, {}])).toEqual(['neutral', 1, 4, 3]);
 	});
 
 	it('finds round value ticks that enclose the range', () => {

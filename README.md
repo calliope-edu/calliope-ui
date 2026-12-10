@@ -161,6 +161,15 @@ fonts; the app does, e.g. with `@fontsource-variable/roboto` and
 `@fontsource-variable/roboto-condensed`. Without the condensed font, headings and buttons fall
 back to Roboto.
 
+Apps that embed the MakeCode editor take its bar, share dialog and controller=2 driver from
+`@calliope-edu/ui/makecode` (`MakeCodeToolbar`, or its parts `MakeCodeModeSwitch` and
+`MakeCodeToolbarActions` for a bar of the app's own; `MakeCodeShareModal`;
+`createMakeCodeDriver`). That entry needs the optional peer dependency
+`@microbit/makecode-embed`; the app passes its texts (`labels`) and what a compiled hex does
+(`onDownload`, `onSave`, usually the connection widget's `flashCalliope` and
+`downloadHexFile`). A linked checkout needs the alias
+`'@calliope-edu/ui/makecode' -> uiSrc + '/makecode/index.ts'` before the bare one.
+
 `tokens.css` only defines `--cui-*` properties inside `@layer calliope.tokens`, so including it
 has no visual effect until something uses them. `styles.css` adds base styles (page colours,
 font, focus ring) and is meant for the step where an app actually switches over.
