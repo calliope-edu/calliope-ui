@@ -1,8 +1,8 @@
 {
   "channel": "live",
-  "version": "v0.1.1",
-  "commit": "57618fac83f4cb2761ac8399e52115c13f7d05dc",
-  "builtAt": "2026-11-24T17:47:25Z",
+  "version": "v0.2.0",
+  "commit": "cddc617f2d8d96e1fbb6890fac26601af9db2b6f",
+  "builtAt": "2026-12-10T21:47:50Z",
   "ui": null,
   "widget": null,
   "libs": {}
