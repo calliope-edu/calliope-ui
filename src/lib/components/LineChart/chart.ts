@@ -3,17 +3,39 @@
 /** One of the six `data.series-*` tokens (D4). */
 export type SeriesSlot = 1 | 2 | 3 | 4 | 5 | 6;
 
+/**
+ * A series that is no device of its own (the board's own readings): drawn in the neutral
+ * `data.series-neutral` with its own marker, so it takes none of the six slots.
+ */
+export type SeriesTone = SeriesSlot | 'neutral';
+
 /** The marker shape of each slot, so a series never differs by colour alone. */
 export const seriesShapes = ['circle', 'square', 'triangle', 'diamond', 'cross', 'star'] as const;
-export type SeriesShape = (typeof seriesShapes)[number];
+/** The neutral series' marker: a ring, the one shape no slot has. */
+export const neutralShape = 'ring';
+export type SeriesShape = (typeof seriesShapes)[number] | typeof neutralShape;
 
 export const SERIES_COUNT = 6;
 
-export const shapeOf = (slot: SeriesSlot): SeriesShape => seriesShapes[slot - 1];
-export const colourOf = (slot: SeriesSlot) => `var(--cui-data-series-${slot})`;
+export const shapeOf = (tone: SeriesTone): SeriesShape =>
+	tone === 'neutral' ? neutralShape : seriesShapes[tone - 1];
+export const colourOf = (tone: SeriesTone) => `var(--cui-data-series-${tone})`;
 
 /** Slot of the nth series (0-based) when the app gives none: in order, repeating after six. */
 export const slotAt = (index: number) => ((index % SERIES_COUNT) + 1) as SeriesSlot;
+
+/**
+ * The tone of every series: its own, else the next slot in order. A neutral series is skipped
+ * when counting, so it takes no slot away from the others.
+ */
+export function tonesOf(series: readonly { slot?: SeriesTone }[]): SeriesTone[] {
+	let place = 0;
+	return series.map((s) => {
+		if (s.slot === 'neutral') return 'neutral';
+		const at = place++;
+		return s.slot ?? slotAt(at);
+	});
+}
 
 /**
  * Gives every serial a slot that stays its own: serials already in `previous` keep theirs, new
@@ -38,6 +60,15 @@ export function assignSeriesSlots(
 export function shapePath(shape: SeriesShape, r: number): string {
 	const n = (v: number) => Number(v.toFixed(2));
 	switch (shape) {
+		case 'ring': {
+			// Two circles; the inner one turns the other way, so it stays open under any fill rule.
+			const o = r * 1.05;
+			const i = o * 0.45;
+			return (
+				`M${n(-o)},0a${n(o)},${n(o)} 0 1,0 ${n(2 * o)},0a${n(o)},${n(o)} 0 1,0 ${n(-2 * o)},0Z` +
+				`M${n(-i)},0a${n(i)},${n(i)} 0 1,1 ${n(2 * i)},0a${n(i)},${n(i)} 0 1,1 ${n(-2 * i)},0Z`
+			);
+		}
 		case 'circle':
 			return `M${n(-r)},0a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0Z`;
 		case 'square': {

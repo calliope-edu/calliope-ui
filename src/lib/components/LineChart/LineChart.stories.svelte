@@ -34,6 +34,14 @@
 	const withSlots = (list: typeof devices): LineChartSeries[] =>
 		list.map((d) => ({ ...d, slot: slots.get(d.id) }));
 
+	// The board's own readings: no device of its own, so neutral, and no slot taken.
+	const board: LineChartSeries = {
+		id: '0',
+		name: 'Board',
+		slot: 'neutral',
+		points: wave(3, 22.5, 1)
+	};
+
 	const four = withSlots(devices.slice(0, 4));
 	const six = withSlots(devices);
 	const one = withSlots(devices.slice(2, 3));
@@ -126,6 +134,21 @@
 		</section>
 
 		<section>
+			<h2>Das Board selbst</h2>
+			<p class="section-intro">
+				Werte, die das Board selbst schickt, gehören zu keinem Gerät. Sie bekommen keine der sechs
+				Datenfarben, sondern das neutrale Grau (<code>slot: 'neutral'</code>,
+				<code>--cui-data-series-neutral</code>) und einen Ring als Marker. Die Geräte behalten ihre
+				Farben; in Legende, Zusammenfassung, Ansage und Tabelle steht das Board wie jede andere
+				Reihe.
+			</p>
+			<article class="widget wide" data-theme="dark">
+				<header><h3>Temperatur</h3></header>
+				<LineChart label="Temperatur" series={[board, ...four.slice(0, 2)]} unit="°C" />
+			</article>
+		</section>
+
+		<section>
 			<h2>Sechs Reihen</h2>
 			<p class="section-intro">
 				Mehr als sechs Reihen zeigt ein Diagramm nicht: ab der siebten wiederholen sich Farben und
@@ -144,7 +167,8 @@
 				lässt: eine höhere Kachel ist ein höheres Diagramm, nichts scrollt. Die linke Kachel lässt
 				sich an der Ecke unten rechts größer ziehen. Rechts zählt die x-Achse nach Messung statt
 				nach Uhrzeit (<code>xMode="index"</code>): die n-te Messung jedes Geräts steht bei n,
-				gleichmäßig verteilt. <code>xLabel</code> und <code>yLabel</code> beschriften die Achsen.
+				gleichmäßig verteilt; Ansage, Zusammenfassung und Tabelle nennen dann die Messung („Messung
+				5 von 12“) statt der Uhrzeit. <code>xLabel</code> und <code>yLabel</code> beschriften die Achsen.
 			</p>
 			<div class="tiles">
 				<article class="widget tile resizable" data-theme="dark">
@@ -155,9 +179,12 @@
 					<header><h3>Temperatur nach Messung</h3></header>
 					<LineChart
 						label="Temperatur nach Messung"
-						series={withSlots(
-							devices.slice(0, 2).map((d) => ({ ...d, points: d.points.slice(0, 12) }))
-						)}
+						series={[
+							{ ...board, points: board.points.slice(0, 12) },
+							...withSlots(
+								devices.slice(0, 2).map((d) => ({ ...d, points: d.points.slice(0, 12) }))
+							)
+						]}
 						height="fill"
 						xMode="index"
 						xLabel="Messung"
@@ -209,6 +236,7 @@
 				dos={[
 					'Nur auf dunklen Flächen (data-theme="dark"): dafür sind die sechs Datenfarben gemacht.',
 					'Farben nach Seriennummer vergeben (assignSeriesSlots) und die Zuordnung halten, damit ein Gerät seine Farbe behält.',
+					'Werte ohne eigenes Gerät (das Board selbst) als neutrale Reihe zeigen: slot "neutral".',
 					'Einheit über unit oder formatValue mitgeben; sie steht in Ansage und Tabelle.',
 					'label nennt den Feed, so wie er im Kachel-Titel steht.'
 				]}
