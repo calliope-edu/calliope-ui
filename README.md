@@ -165,7 +165,9 @@ Apps that embed the MakeCode editor take its bar, share dialog and controller=2 
 `@calliope-edu/ui/makecode` (`MakeCodeToolbar`, or its parts `MakeCodeModeSwitch` and
 `MakeCodeToolbarActions` for a bar of the app's own; `MakeCodeShareModal`;
 `createMakeCodeDriver`). That entry needs the optional peer dependency
-`@microbit/makecode-embed`; the app passes its texts (`labels`) and what a compiled hex does
+`@microbit/makecode-embed`, in any version: the Calliope apps take it from the fork
+calliope-edu/makecode-embed (`#calliope-main`), which reports itself as `0.0.0`. The app passes
+its texts (`labels`) and what a compiled hex does
 (`onDownload`, `onSave`, usually the connection widget's `flashCalliope` and
 `downloadHexFile`). A linked checkout needs the alias
 `'@calliope-edu/ui/makecode' -> uiSrc + '/makecode/index.ts'` before the bare one.

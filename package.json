@@ -78,7 +78,7 @@
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0",
-		"@microbit/makecode-embed": "^0.6.0"
+		"@microbit/makecode-embed": "*"
 	},
 	"peerDependenciesMeta": {
 		"@microbit/makecode-embed": {
