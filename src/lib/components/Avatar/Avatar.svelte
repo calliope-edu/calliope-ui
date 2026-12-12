@@ -10,8 +10,14 @@
 		src?: string;
 		/** s / m / l / xl = 24 / 32 / 40 / 64px. */
 		size?: AvatarSize;
-		/** The person's own colour (e.g. their cursor colour) as a 2px ring. The fill stays neutral. */
+		/** The person's own colour (e.g. their cursor colour): a 2px ring around the neutral fill, or the fill itself with `fill`. */
 		swatch?: string;
+		/**
+		 * Fill the Avatar with `swatch` instead of drawing it as a ring, where people tell each other
+		 * apart by their colour (user lists, chat). The initials turn black or white, whichever reads
+		 * better on the colour. Without `swatch` it changes nothing.
+		 */
+		fill?: boolean;
 		/** Hide it from assistive tech, when the name is written right next to it. */
 		decorative?: boolean;
 	} & HTMLAttributes<HTMLSpanElement>;
@@ -31,7 +37,15 @@
 <script lang="ts">
 	import Icon from '../Icon/Icon.svelte';
 
-	let { name, src, size = 'm', swatch, decorative = false, ...rest }: AvatarProps = $props();
+	let {
+		name,
+		src,
+		size = 'm',
+		swatch,
+		fill = false,
+		decorative = false,
+		...rest
+	}: AvatarProps = $props();
 
 	let failed = $state<string | undefined>();
 	const showImage = $derived(Boolean(src) && failed !== src);
@@ -40,11 +54,12 @@
 	const iconSize = $derived(size === 'xl' ? 'l' : size === 's' ? 's' : 'm');
 </script>
 
-<!-- Neutral fill for everyone: colour is for status and identity, not for telling people apart. -->
+<!-- Neutral fill by default: colour is for status and identity. `fill` opts into the person's colour. -->
 <span
 	class="cui-avatar"
 	data-size={size}
 	data-swatch={swatch ? '' : undefined}
+	data-fill={swatch && fill ? '' : undefined}
 	style:--_swatch={swatch}
 	role={label && !showImage ? 'img' : undefined}
 	aria-label={showImage ? undefined : label}
@@ -100,6 +115,15 @@
 
 		.cui-avatar[data-swatch] {
 			border: var(--cui-border-width-control) solid var(--_swatch);
+		}
+
+		/* The colour as the fill. Initials black on light colours, white on dark ones; 0.58 is about
+		   the OKLCH lightness where both contrast equally. White where relative colours are missing. */
+		.cui-avatar[data-fill] {
+			border: 0;
+			background-color: var(--_swatch);
+			color: #fff;
+			color: oklch(from var(--_swatch) clamp(0, (0.58 - l) * 1000, 1) 0 0);
 		}
 
 		img {
