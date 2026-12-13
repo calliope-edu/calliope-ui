@@ -18,10 +18,11 @@
 		component: Avatar,
 		tags: ['autodocs'],
 		parameters: { layout: 'padded' },
-		args: { name: 'Mia Schneider', size: 'l', decorative: false },
+		args: { name: 'Mia Schneider', size: 'l', fill: false, decorative: false },
 		argTypes: {
 			size: { control: 'inline-radio', options: ['s', 'm', 'l', 'xl'] },
-			swatch: { control: 'color' }
+			swatch: { control: 'color' },
+			fill: { control: 'boolean' }
 		}
 	});
 </script>
@@ -31,10 +32,10 @@
 <Story name="Übersicht" asChild parameters={{ layout: 'fullscreen' }}>
 	<ComponentPage eyebrow="Primitives" title="Avatar">
 		{#snippet lead()}
-			Bild oder Initialen einer Person. Die Fläche ist für alle gleich neutral: Farbe trägt in
-			Calliope Status und Identität, nicht die Unterscheidung von Personen. Ersetzt <code
-				>UserAvatar</code
-			> mit seinen Zufallsfarben.
+			Bild oder Initialen einer Person. Die Fläche ist im Normalfall für alle gleich neutral: Farbe
+			trägt in Calliope Status und Identität. Wo Personen sich an ihrer Farbe erkennen (Campus:
+			Nutzerliste, Chat), füllt <code>fill</code> den Avatar mit ihrer Farbe. Ersetzt
+			<code>UserAvatar</code>.
 		{/snippet}
 
 		<section>
@@ -97,6 +98,36 @@
 		</section>
 
 		<section>
+			<h2>Eigene Farbe als Fläche</h2>
+			<p class="section-intro">
+				Wo Personen sich an ihrer Farbe unterscheiden (Nutzerliste, Chat, Live-Wand), füllt <code
+					>fill</code
+				>
+				den Avatar mit <code>swatch</code>. Die Initialen werden schwarz oder weiß, je nachdem, was
+				auf der Farbe besser lesbar ist. Ohne <code>swatch</code> bleibt die Fläche neutral.
+			</p>
+			<Row label="Hell und dunkel">
+				<Avatar name="Mia Schneider" swatch="#42C8C8" fill />
+				<Avatar name="Ada Lovelace" swatch="#A5289B" fill />
+				<Avatar name="Max Planck" swatch="#F8C526" fill />
+				<Avatar name="Lena Berg" swatch="#1D8286" fill />
+				<Avatar name="Özlem Çelik" swatch="#E53F4B" fill />
+				<Avatar name="Tim Ott" swatch="#98F404" fill />
+			</Row>
+			<Row label="Größen">
+				<Avatar name="Mia Schneider" swatch="#6476FD" fill size="s" />
+				<Avatar name="Mia Schneider" swatch="#6476FD" fill size="m" />
+				<Avatar name="Mia Schneider" swatch="#6476FD" fill size="l" />
+				<Avatar name="Mia Schneider" swatch="#6476FD" fill size="xl" />
+			</Row>
+			<Row label="Ohne Namen, mit Bild">
+				<Avatar swatch="#A5289B" fill />
+				<Avatar swatch="#F8C526" fill />
+				<Avatar name="Mia Schneider" src={picture} swatch="#A5289B" fill />
+			</Row>
+		</section>
+
+		<section>
 			<h2>In einer Teilnehmerliste</h2>
 			<p class="section-intro">
 				Name steht daneben, also <code>decorative</code>. Der Status kommt als StatusDot mit Wort,
@@ -123,6 +154,7 @@
 			<div class="people">
 				<Avatar name="Mia Schneider" />
 				<Avatar name="Ada" swatch="#42C8C8" />
+				<Avatar name="Max Planck" swatch="#A5289B" fill />
 				<Avatar />
 				<Avatar name="Mia Schneider" src={picture} />
 			</div>
@@ -137,7 +169,7 @@
 					'Status und Rolle als Wort daneben (StatusDot, Badge).'
 				]}
 				donts={[
-					'Keine Zufallsfarben als Fläche: neue Farbtöne außerhalb der Palette.',
+					'fill nur, wo die Farbe die Person ausmacht (überall dieselbe Farbe für dieselbe Person), nicht als Schmuck.',
 					'Keinen Status über Transparenz oder Graustufen des Avatars zeigen.'
 				]}
 				notFor={['Konto-Menü im Kopf: AccountMenu (Avatar als Auslöser).']}

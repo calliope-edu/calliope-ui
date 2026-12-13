@@ -11,6 +11,12 @@ describe('AccountMenu', () => {
 		expect(trigger).toHaveTextContent('MS');
 	});
 
+	it('passes the fill option on to its Avatar', () => {
+		render(Harness, { name: 'Mia Schneider', swatch: '#42C8C8', fill: true });
+		const trigger = screen.getByRole('button', { name: 'Konto: Mia Schneider' });
+		expect(trigger.querySelector('.cui-avatar')).toHaveAttribute('data-fill');
+	});
+
 	it('is just "Konto" when signed out', () => {
 		render(Harness);
 		expect(screen.getByRole('button', { name: 'Konto' })).toBeInTheDocument();

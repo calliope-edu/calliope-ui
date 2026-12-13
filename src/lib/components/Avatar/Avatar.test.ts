@@ -30,6 +30,28 @@ describe('Avatar', () => {
 		expect(screen.getByRole('img', { name: 'Mia Schneider' })).toHaveTextContent('MS');
 	});
 
+	it('draws the swatch as a ring by default', () => {
+		const { container } = render(Avatar, { name: 'Mia Schneider', swatch: '#42C8C8' });
+		const avatar = container.querySelector<HTMLElement>('.cui-avatar')!;
+		expect(avatar).toHaveAttribute('data-swatch');
+		expect(avatar).not.toHaveAttribute('data-fill');
+		expect(avatar.style.getPropertyValue('--_swatch')).toBe('#42C8C8');
+	});
+
+	it('fills with the swatch when asked to', () => {
+		const { container } = render(Avatar, { name: 'Mia Schneider', swatch: '#42C8C8', fill: true });
+		const avatar = container.querySelector('.cui-avatar')!;
+		expect(avatar).toHaveAttribute('data-fill');
+		expect(screen.getByRole('img', { name: 'Mia Schneider' })).toHaveTextContent('MS');
+	});
+
+	it('stays neutral with fill but no swatch', () => {
+		const { container } = render(Avatar, { name: 'Mia Schneider', fill: true });
+		const avatar = container.querySelector('.cui-avatar')!;
+		expect(avatar).not.toHaveAttribute('data-fill');
+		expect(avatar).not.toHaveAttribute('data-swatch');
+	});
+
 	it('is hidden from assistive tech when decorative', () => {
 		const { container } = render(Avatar, { name: 'Mia Schneider', decorative: true });
 		expect(container.querySelector('.cui-avatar')).toHaveAttribute('aria-hidden', 'true');

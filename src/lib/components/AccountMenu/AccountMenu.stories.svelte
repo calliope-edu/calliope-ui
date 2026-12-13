@@ -57,8 +57,16 @@
 					<MenuItem icon="logout" onSelect={() => (lastAction = 'Abmelden')}>Abmelden</MenuItem>
 				</AccountMenu>
 			</Row>
-			<Row label="Mit eigener Farbe">
+			<Row label="Mit eigener Farbe als Ring">
 				<AccountMenu name="Mia Schneider" label="Konto" swatch="#42C8C8" align="start">
+					<MenuItem icon="logout">Abmelden</MenuItem>
+				</AccountMenu>
+			</Row>
+			<Row label="Mit eigener Farbe">
+				<AccountMenu name="Mia Schneider" label="Konto" swatch="#42C8C8" fill align="start">
+					<MenuItem icon="logout">Abmelden</MenuItem>
+				</AccountMenu>
+				<AccountMenu name="Ada Lovelace" label="Konto" swatch="#A5289B" fill align="start">
 					<MenuItem icon="logout">Abmelden</MenuItem>
 				</AccountMenu>
 			</Row>

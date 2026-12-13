@@ -9,8 +9,10 @@
 		src?: string;
 		/** Start of the trigger's accessible name: "Konto" → "Konto: Juri Wolf". */
 		label: string;
-		/** The person's colour as a ring on the Avatar. */
+		/** The person's colour as a ring on the Avatar, or as its fill with `fill`. */
 		swatch?: string;
+		/** Fill the Avatar with `swatch` instead of a ring (see Avatar's `fill`). */
+		fill?: boolean;
 		align?: MenuAlign;
 		open?: boolean;
 		/** MenuItems: settings, sign out; signed out: sign in, register. A MenuRadioGroup for the language. */
@@ -27,6 +29,7 @@
 		src,
 		label,
 		swatch,
+		fill = false,
 		align = 'end',
 		open = $bindable(false),
 		children
@@ -41,7 +44,7 @@
 			class="cui-account-trigger"
 			aria-label={name ? `${label}: ${name}` : label}
 		>
-			<Avatar {name} {src} {swatch} size="m" decorative />
+			<Avatar {name} {src} {swatch} {fill} size="m" decorative />
 		</button>
 	{/snippet}
 	{#if name}<p class="cui-account-name">{name}</p>{/if}

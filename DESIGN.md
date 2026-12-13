@@ -620,9 +620,13 @@ something on a page.
 ### Avatar, AccountMenu (Wave 3)
 
 Avatar: picture or up to two initials (first and last word), else the person icon. `size` s / m
-/ l / xl = 24 / 32 / 40 / 64px. The fill is `surface.subtle` with `text.default` for everyone:
-Campus' random hues per user are dropped, because colour carries status and identity, not people.
-Where a person already has a colour (cursor colour), `swatch` shows it as a 2px ring. Named after
+/ l / xl = 24 / 32 / 40 / 64px. By default the fill is `surface.subtle` with `text.default` for
+everyone, because colour carries status and identity. Where a person already has a colour (cursor
+colour), `swatch` shows it as a 2px ring. Where people tell each other apart by their colour
+(Campus: user list, chat, Live Wall), `fill` opts into `swatch` as the fill instead; the initials
+are then black or white, whichever contrasts better (`oklch(from <swatch> clamp(0, (0.58 - l) *
+1000, 1) 0 0)`, white where relative colours are missing). `fill` without `swatch` stays neutral.
+AccountMenu passes `swatch` and `fill` on to its Avatar. Named after
 the person (`role="img"` or the picture's alt); `decorative` when the name is written next to it.
 A broken picture falls back to the initials.
 
