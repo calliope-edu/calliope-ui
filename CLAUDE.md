@@ -61,3 +61,9 @@ DESIGN.md ("Components"); plan and progress in `docs/plan/02-plan.md`.
 
 `node .obeya/storybook.mjs start|stop` (free port from 6006, URL in `.obeya/run/storybook.json`);
 see the run setting in `.obeya/settings.json`. Before handing over: `pnpm lint`, `pnpm check`.
+
+## Demo pages
+
+Demo pages (an HTML artifact, a shared demo) use the common Calliope demo design from
+calliope-campus's `.obeya/` (`theme.css`, `fonts/`, `calliope-mark.svg`; the same files sit in this
+repo's `.obeya/`) instead of a design of their own.
