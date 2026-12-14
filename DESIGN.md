@@ -19,7 +19,7 @@ colors:
   orange: '#FF4E00'
   magenta: '#E4007E'
   plum: '#A5289B'
-  violet: '#8073E4'
+  violet: '#6C5CE0'
   indigo: '#6476FD'
   green: '#3FC663'
   red: '#E53F4B'
@@ -133,7 +133,7 @@ Tokens marked `$extensions.calliope.status: "comparison"` exist only to compare 
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Neutral | `#000000` black · `#1B1C1D` ink · `#323334` graphite · `#E8EDEB` mist · `#FFFFFF` white                                                                                                               |
 | Brand   | `#42C8C8` teal · `#1D8286` teal-dark (focus, links)                                                                                                                                                   |
-| Colours | `#98F404` lime · `#34E5DB` cyan · `#3B82F6` blue · `#EEFF41` yellow · `#F8C526` amber · `#FF4E00` orange · `#E4007E` magenta · `#A5289B` plum · `#8073E4` violet · `#6476FD` indigo · `#3FC663` green |
+| Colours | `#98F404` lime · `#34E5DB` cyan · `#3B82F6` blue · `#EEFF41` yellow · `#F8C526` amber · `#FF4E00` orange · `#E4007E` magenta · `#A5289B` plum · `#6C5CE0` violet · `#6476FD` indigo · `#3FC663` green |
 | Error   | `#E53F4B` red (errors only)                                                                                                                                                                           |
 
 The palette follows `Calliope_UX_UI` with three owner decisions (2026-10-29): `#1D8286` replaces
@@ -180,17 +180,19 @@ The palette follows `Calliope_UX_UI` with three owner decisions (2026-10-29): `#
 Every fill has a paired `.on` text token. The pairs are fixed; nothing else goes on a coloured
 fill:
 
-| Fill                            | Text on it          | WCAG 2      | APCA         |
-| ------------------------------- | ------------------- | ----------- | ------------ |
-| teal, lime, cyan, yellow, amber | ink `#1B1C1D`       | 8.4–15.5    | Lc 63–97     |
-| green                           | **black** `#000000` | 9.5         | Lc 61        |
-| blue, violet, orange, red       | **black** `#000000` | 5.1–6.3     | Lc 37–45 ²   |
-| plum, magenta                   | white               | 6.2 / 4.6   | Lc 85 / 75   |
-| indigo (IoT-WiFi)               | white               | 3.8 ¹       | Lc 70        |
-| ink, graphite                   | white               | 17.1 / 12.7 | Lc 106 / 102 |
+| Fill                            | Text on it          | WCAG 2          | APCA            |
+| ------------------------------- | ------------------- | --------------- | --------------- |
+| teal, lime, cyan, yellow, amber | ink `#1B1C1D`       | 8.4–15.5        | Lc 63–97        |
+| green                           | **black** `#000000` | 9.5             | Lc 61           |
+| blue, orange, red               | **black** `#000000` | 5.1–6.3         | Lc 37–45 ²      |
+| plum, magenta, violet           | white               | 6.2 / 4.6 / 5.0 | Lc 85 / 75 / 79 |
+| indigo (IoT-WiFi)               | white               | 3.8 ¹           | Lc 70           |
+| ink, graphite                   | white               | 17.1 / 12.7     | Lc 106 / 102    |
 
-Black, not ink, goes on the mid tones because ink on violet is only 4.46:1. This lets
-the Python identity carry normal-size text, which the earlier contrast table ruled out. Green
+Black, not ink, goes on the mid tones because ink on them falls short of 4.5:1. Violet (the Python
+identity) was one of them until it was darkened from `#8073E4` to `#6C5CE0` so that white text
+passes both checks (4.95:1, Lc 79): white reads better on a dark violet, and the editor's buttons
+match MakeCode's white-on-plum. Green
 takes black too, because ink on green reaches only Lc 59 (owner decision 2026-11-04).
 
 ¹ The one exception to 4.5:1. Black reaches 5.6:1 on indigo by the WCAG 2 formula, but reads

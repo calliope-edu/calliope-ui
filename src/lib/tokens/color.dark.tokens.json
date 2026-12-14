@@ -329,8 +329,8 @@
 				},
 				"on": {
 					"$type": "color",
-					"$value": "{palette.black}",
-					"$description": "Black, not ink: #1B1C1D on violet is 4.46:1"
+					"$value": "{palette.white}",
+					"$description": "4.95:1, APCA Lc 79"
 				}
 			},
 			"blocks": {

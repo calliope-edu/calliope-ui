@@ -20,7 +20,7 @@ $cui-palette-amber: #f8c526; // Status: warning
 $cui-palette-orange: #ff4e00; // Identity: Robotik
 $cui-palette-magenta: #e4007e; // Highlight (Auszeichnung): marks single items, e.g. a 'new' marker. Not status, not identity, not a call to action
 $cui-palette-plum: #a5289b; // Identity: MakeCode editor
-$cui-palette-violet: #8073e4; // Identity: Python editor
+$cui-palette-violet: #6c5ce0; // Identity: Python editor
 $cui-palette-indigo: #6476fd; // Identity: IoT-WiFi
 $cui-palette-green: #3fc663; // Status: success
 $cui-palette-red: #e53f4b; // Status: error. Errors only. Too light for text on white (4.08:1): error text stays ink next to a red icon
@@ -164,8 +164,8 @@ $cui-identity-robotik-fill: #ff4e00; // Product Robotik
 $cui-identity-robotik-on: #000000;
 $cui-identity-makecode-fill: #a5289b; // Editor MakeCode
 $cui-identity-makecode-on: #ffffff; // 6.22:1
-$cui-identity-python-fill: #8073e4; // Editor Python
-$cui-identity-python-on: #000000; // Black, not ink: #1B1C1D on violet is 4.46:1
+$cui-identity-python-fill: #6c5ce0; // Editor Python
+$cui-identity-python-on: #ffffff; // 4.95:1, APCA Lc 79
 $cui-identity-blocks-fill: #34e5db; // Editor Blocks
 $cui-identity-blocks-on: #1b1c1d;
 $cui-identity-markdown-fill: #1b1c1d; // Editor Markdown

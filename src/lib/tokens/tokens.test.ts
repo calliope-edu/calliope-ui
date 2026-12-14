@@ -8,15 +8,10 @@ const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 /** APCA as second check (DESIGN.md, Colour): Lc 60 for text on fills. */
 const APCA_MIN = 60;
 /**
- * Red, blue, orange and violet: white would reach Lc 64–72 but fails WCAG 2 (3.3–4.1:1), which
- * binds. Black stays, so these pairs only keep a floor of Lc 35.
+ * Red, blue and orange: white would reach Lc 64–72 but fails WCAG 2 (3.3–4.1:1), which binds.
+ * Black stays, so these pairs only keep a floor of Lc 35.
  */
-const APCA_MID_TONES = new Set([
-	'status-error-fill',
-	'status-info-fill',
-	'identity-robotik-fill',
-	'identity-python-fill'
-]);
+const APCA_MID_TONES = new Set(['status-error-fill', 'status-info-fill', 'identity-robotik-fill']);
 const APCA_MIN_MID_TONE = 35;
 
 /** Resolve a CSS value like "var(--cui-palette-ink)" or "var(--cui-surface-inverse)". */

@@ -138,7 +138,7 @@
 			}
 		},
 		"violet": {
-			"$value": "#8073E4",
+			"$value": "#6C5CE0",
 			"$description": "Identity: Python editor",
 			"$extensions": {
 				"calliope": {
